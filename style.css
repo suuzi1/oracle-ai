@@ -1,0 +1,602 @@
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: #100d20;
+  color: #f8f2e8;
+  font-family: "Noto Serif JP", "Yu Mincho", serif;
+  line-height: 1.8;
+}
+
+.header {
+  height: 75px;
+  padding: 0 7%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid rgba(215, 183, 119, 0.2);
+  background: #100d20;
+}
+
+.logo {
+  color: #d9bd83;
+  font-size: 22px;
+  letter-spacing: 3px;
+  font-weight: bold;
+}
+
+nav {
+  display: flex;
+  gap: 30px;
+}
+
+nav a {
+  color: #ddd3c4;
+  text-decoration: none;
+  font-size: 13px;
+}
+
+nav a:hover {
+  color: #e5c58a;
+}
+
+.hero {
+  min-height: 650px;
+  padding: 100px 20px 80px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(ellipse at 50% 35%, rgba(100, 75, 145, 0.25), transparent 55%),
+    linear-gradient(180deg, #171128, #100d20);
+}
+
+.moon {
+  color: #e4c78e;
+  font-size: 65px;
+  margin-bottom: 15px;
+  text-shadow: 0 0 35px rgba(228, 199, 142, 0.6);
+}
+
+.eyebrow {
+  color: #d4b477;
+  font-size: 11px;
+  letter-spacing: 5px;
+  margin-bottom: 20px;
+}
+
+.hero h1 {
+  font-size: clamp(32px, 6vw, 56px);
+  line-height: 1.7;
+  letter-spacing: 5px;
+  font-weight: normal;
+  margin-bottom: 20px;
+}
+
+.description {
+  color: #c4b9ce;
+  font-size: 14px;
+  margin-bottom: 35px;
+}
+
+.start-button {
+  display: inline-block;
+  padding: 13px 40px;
+  border: 1px solid #d9bd83;
+  border-radius: 40px;
+  color: #f3dfb6;
+  text-decoration: none;
+  letter-spacing: 2px;
+  transition: 0.3s;
+}
+
+.start-button:hover {
+  background: #d9bd83;
+  color: #171128;
+  box-shadow: 0 0 25px rgba(217, 189, 131, 0.25);
+}
+
+.free-note {
+  margin-top: 15px;
+  color: #93889f;
+  font-size: 11px;
+}
+
+.fortune-section {
+  padding: 100px 20px;
+  text-align: center;
+  background: #151126;
+}
+
+.fortune-section h2,
+.about-section h2 {
+  font-size: 27px;
+  font-weight: normal;
+  letter-spacing: 3px;
+  margin-bottom: 45px;
+}
+
+.fortune-cards {
+  max-width: 900px;
+  margin: auto;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+}
+
+.fortune-card {
+  min-height: 190px;
+  padding: 25px 10px;
+  border: 1px solid rgba(217, 189, 131, 0.3);
+  border-radius: 12px;
+  background: linear-gradient(145deg, #211a35, #171226);
+  color: #f8f2e8;
+  cursor: pointer;
+  transition: 0.3s;
+  font-family: inherit;
+}
+
+.fortune-card:hover {
+  transform: translateY(-6px);
+  border-color: #d9bd83;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+}
+
+.fortune-card span {
+  display: block;
+  color: #d9bd83;
+  font-size: 38px;
+  margin-bottom: 10px;
+}
+
+.fortune-card strong {
+  display: block;
+  font-size: 17px;
+}
+
+.fortune-card small {
+  display: block;
+  color: #a89ab9;
+  letter-spacing: 3px;
+  margin-top: 5px;
+}
+
+#selection-message {
+  margin-top: 30px;
+  color: #c9b991;
+  font-size: 14px;
+}
+
+.about-section {
+  padding: 100px 20px;
+  text-align: center;
+  max-width: 850px;
+  margin: auto;
+}
+
+.about-section p:last-child {
+  color: #bdb2c8;
+  font-size: 14px;
+}
+
+footer {
+  padding: 30px 20px;
+  text-align: center;
+  border-top: 1px solid rgba(215, 183, 119, 0.2);
+  color: #8f849b;
+  font-size: 12px;
+}
+
+@media (max-width: 650px) {
+  .header {
+    height: auto;
+    min-height: 70px;
+    padding: 15px 5%;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  nav {
+    gap: 15px;
+  }
+
+  nav a {
+    font-size: 11px;
+  }
+
+  .hero {
+    min-height: 570px;
+  }
+
+  .fortune-cards {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+
+  .fortune-card {
+    min-height: 155px;
+  }
+
+  .fortune-section h2,
+  .about-section h2 {
+    font-size: 22px;
+  }
+}
+
+
+
+.result-card {
+  max-width: 520px;
+  margin: 25px auto 0;
+  padding: 35px 25px;
+  border: 1px solid #d9bd83;
+  border-radius: 16px;
+  background: linear-gradient(145deg, #251b3b, #120e21);
+}
+
+.tarot-symbol {
+  margin: 20px auto 5px;
+  font-size: 55px;
+  color: #e2c58c;
+}
+
+.result-card h3 {
+  font-size: 28px;
+  color: #e2c58c;
+  font-weight: normal;
+}
+
+.result-position {
+  color: #d9bd83;
+  margin: 10px;
+}
+
+.result-meaning {
+  color: #eee3f1;
+  margin: 20px 0;
+  font-size: 14px;
+}
+
+#retry-button {
+  background: transparent;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+
+/* 占い方法の選択 */
+.spread-options {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.spread-button {
+  padding: 22px 12px;
+  border: 1px solid #c5a45c;
+  border-radius: 14px;
+  background: linear-gradient(145deg, #302044, #171125);
+  color: #f8df9b;
+  cursor: pointer;
+  transition: 0.25s;
+}
+
+.spread-button:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 0 18px rgba(218, 177, 91, 0.3);
+}
+
+.spread-button strong,
+.spread-button span {
+  display: block;
+}
+
+.spread-button strong {
+  font-size: 18px;
+  margin-bottom: 8px;
+}
+
+.spread-button span {
+  font-size: 13px;
+}
+
+/* 占い結果 */
+.spread-description {
+  color: #d6c4a1;
+  margin-bottom: 20px;
+}
+
+.reading-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 15px;
+  margin: 24px 0;
+}
+
+.reading-card {
+  padding: 20px 15px;
+  border: 1px solid rgba(197, 164, 92, 0.65);
+  border-radius: 14px;
+  background: rgba(30, 20, 48, 0.85);
+}
+
+.reading-position {
+  color: #e8c77e;
+  font-weight: bold;
+  margin-bottom: 15px;
+}
+
+.reading-card h3 {
+  color: #f5d58d;
+  margin: 12px 0;
+}
+
+.reading-card .tarot-symbol {
+  font-size: 30px;
+  color: #e8c77e;
+}
+
+.reading-card .tarot-symbol.is-reversed {
+  transform: rotate(180deg);
+}
+
+.reading-card .result-meaning {
+  line-height: 1.9;
+}
+
+.back-button {
+  display: block;
+  margin: 15px auto 0;
+  padding: 10px 20px;
+  border: 1px solid #bca16a;
+  border-radius: 25px;
+  background: transparent;
+  color: #e8d5ad;
+  cursor: pointer;
+}
+
+.result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 20px;
+}
+
+.result-actions .back-button {
+  margin: 0;
+}
+
+@media (max-width: 650px) {
+  .spread-options {
+    grid-template-columns: 1fr;
+  }
+
+  .reading-cards {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* AI鑑定エリア */
+.ai-reading-card {
+  margin-top: 25px;
+  padding: 25px;
+  border: 1px solid rgba(218, 180, 105, 0.5);
+  border-radius: 18px;
+  background: linear-gradient(145deg, #211936, #151020);
+  color: #f5edf9;
+  text-align: left;
+  line-height: 1.9;
+}
+
+.ai-reading-card h3 {
+  color: #e8c982;
+  margin-bottom: 15px;
+}
+
+.ai-reading-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 2;
+  font-size: 15px;
+}
+
+.ai-loading {
+  color: #e8c982;
+  text-align: center;
+  font-size: 24px;
+  padding: 15px;
+  animation: oracle-glow 1.5s ease-in-out infinite alternate;
+}
+
+.ai-error {
+  border-color: rgba(220, 120, 120, 0.5);
+}
+
+@keyframes oracle-glow {
+  from {
+    opacity: 0.4;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+
+/* サイト共通フッター */
+.site-footer {
+  padding: 45px 20px;
+  text-align: center;
+  border-top: 1px solid rgba(218, 180, 105, 0.25);
+  color: #d1c4df;
+}
+
+.footer-links {
+  max-width: 800px;
+  margin: 30px auto 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 30px;
+  text-align: left;
+}
+
+.footer-links div {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.footer-links strong {
+  color: #e8c982;
+  margin-bottom: 5px;
+}
+
+.footer-links a {
+  color: #d1c4df;
+  text-decoration: none;
+  font-size: 14px;
+  transition: color 0.2s;
+}
+
+.footer-links a:hover {
+  color: #e8c982;
+}
+
+@media (max-width: 600px) {
+  .footer-links {
+    grid-template-columns: 1fr;
+    text-align: center;
+  }
+}
+
+
+/* 自由入力による個別鑑定 */
+.personal-fortune {
+  max-width: 760px;
+  margin: 80px auto 20px;
+  padding: 40px 30px;
+  border: 1px solid rgba(190, 160, 255, 0.25);
+  border-radius: 20px;
+  background: linear-gradient(
+    145deg,
+    rgba(90, 65, 130, 0.20),
+    rgba(25, 20, 45, 0.75)
+  );
+  text-align: left;
+}
+
+.personal-fortune h2 {
+  text-align: center;
+}
+
+.personal-description {
+  color: #c9c1d9;
+  line-height: 1.9;
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.personal-form label {
+  display: block;
+  margin: 22px 0 10px;
+  color: #e8defc;
+  font-weight: bold;
+}
+
+#fortune-question {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 16px;
+  color: #fff;
+  background: rgba(10, 8, 25, 0.8);
+  border: 1px solid rgba(190, 160, 255, 0.35);
+  border-radius: 12px;
+  font: inherit;
+  line-height: 1.7;
+  resize: vertical;
+}
+
+#fortune-question:focus {
+  outline: 2px solid #a98bdf;
+}
+
+#fortune-question::placeholder {
+  color: #898099;
+}
+
+.question-count {
+  margin-top: 8px;
+  color: #a99ebc;
+  text-align: right;
+  font-size: 12px;
+}
+
+.spread-options {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.spread-option {
+  padding: 16px 8px;
+  border: 1px solid rgba(190, 160, 255, 0.3);
+  border-radius: 12px;
+  background: rgba(10, 8, 25, 0.6);
+  color: #eee5ff;
+  cursor: pointer;
+}
+
+.spread-option strong,
+.spread-option small {
+  display: block;
+}
+
+.spread-option small {
+  margin-top: 7px;
+  color: #aaa0bd;
+  font-size: 11px;
+}
+
+.spread-option.active {
+  border-color: #c1a0ff;
+  background: rgba(145, 105, 210, 0.28);
+  box-shadow: 0 0 15px rgba(160, 120, 240, 0.15);
+}
+
+#personal-fortune-button {
+  display: block;
+  width: 100%;
+  margin-top: 28px;
+  border: none;
+  cursor: pointer;
+  text-align: center;
+}
+
+#personal-fortune-message {
+  text-align: center;
+  color: #e8defc;
+  margin-top: 15px;
+}
+
+@media (max-width: 600px) {
+  .personal-fortune {
+    margin: 55px 12px 20px;
+    padding: 28px 18px;
+  }
+
+  .spread-options {
+    grid-template-columns: 1fr;
+  }
+}
