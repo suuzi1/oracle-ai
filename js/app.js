@@ -622,6 +622,119 @@ async function requestAI(type, results, question = "") {
     );
   });
 
+  // YES/NO占い
+  const yesnoButton = document.getElementById("yesno-button");
+  const yesnoQuestion = document.getElementById("yesno-question");
+  const yesnoResult = document.getElementById("yesno-result");
+
+  async function drawYesNo() {
+    const question = yesnoQuestion.value.trim();
+
+    const shuffled = [...tarotCards];
+
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+
+    const card = shuffled[0];
+    const reversed = Math.random() < 0.5;
+
+    yesnoResult.innerHTML = `
+      <div class="result-card reading-result">
+        <p class="eyebrow">YES/NO占いの結果</p>
+
+        <div class="reading-cards">
+          <article class="reading-card">
+            <div class="tarot-symbol ${reversed ? "is-reversed" : ""}">
+              ✦ ${card.symbol} ✦
+            </div>
+
+            <p class="reading-position">${card.suit}</p>
+
+            <h3>${card.name}</h3>
+
+            <p class="result-position">
+              ${reversed ? "逆位置" : "正位置"}
+            </p>
+          </article>
+        </div>
+
+        <div class="ai-reading-card">
+          <p>✨ AIが判定しています...</p>
+        </div>
+      </div>
+    `;
+
+    yesnoResult.scrollIntoView({
+      behavior: "smooth",
+      block: "center"
+    });
+
+    try {
+      const response = await fetch(AI_API_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          category: "yesno",
+          question: question,
+          spread: 1,
+          cards: [{
+            name: card.name,
+            position: "YES/NO",
+            reversed: reversed
+          }]
+        })
+      });
+
+      const data = await response.json();
+
+      if (!response.ok || !data.reading) {
+        throw new Error(data.error || "AI鑑定に失敗しました。");
+      }
+
+      const aiCard = yesnoResult.querySelector(".ai-reading-card");
+
+      aiCard.innerHTML = `
+        <p class="eyebrow">ORACLE AI MESSAGE</p>
+        <h3>✨ AIからの鑑定メッセージ</h3>
+        <div class="ai-reading-text"></div>
+        <button id="yesno-retry-button" class="back-button" type="button">
+          もう一度占う
+        </button>
+      `;
+
+      aiCard.querySelector(".ai-reading-text").textContent =
+        data.reading;
+
+      document.getElementById("yesno-retry-button")
+        .addEventListener("click", drawYesNo);
+
+    } catch (error) {
+      console.error("YES/NO占いエラー:", error);
+
+      const aiCard = yesnoResult.querySelector(".ai-reading-card");
+
+      aiCard.innerHTML = `
+        <h3>AI鑑定を取得できませんでした</h3>
+        <p id="yesno-error-message"></p>
+        <button id="yesno-retry-button" class="back-button" type="button">
+          もう一度試す
+        </button>
+      `;
+
+      document.getElementById("yesno-error-message").textContent =
+        error.message;
+
+      document.getElementById("yesno-retry-button")
+        .addEventListener("click", drawYesNo);
+    }
+  }
+
+  yesnoButton.addEventListener("click", drawYesNo);
+
   // 最初のテーマ選択
   cards.forEach(card => {
     card.addEventListener("click", () => {
