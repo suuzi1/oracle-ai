@@ -172,6 +172,60 @@ document.addEventListener("DOMContentLoaded", () => {
 
   let selectedType = null;
 
+  // 直近の鑑定結果（共有・リセット用）
+  let lastReading = null;
+
+  const SITE_URL = "https://oracle-ai-4rt.pages.dev/";
+
+  // 共有用テキストを作る（AI鑑定文が表示済みなら冒頭を添える）
+  function buildShareText() {
+    if (!lastReading) return "";
+
+    const lines = lastReading.results.map(result =>
+      `${result.position}：${result.name}（${result.reversed ? "逆位置" : "正位置"}）`
+    );
+
+    const aiTextElement = document.getElementById("ai-reading-text");
+    const aiText = aiTextElement
+      ? aiTextElement.textContent.trim()
+      : "";
+
+    const excerpt = aiText
+      ? "\n\n" + aiText.slice(0, 140) + (aiText.length > 140 ? "…" : "")
+      : "";
+
+    return `【ORACLE AI】${lastReading.category}｜${lastReading.spreadName}\n${lines.join("\n")}${excerpt}`;
+  }
+
+  // 最初からやり直す（テーマ選択の状態に戻す）
+  function resetReading() {
+    selectedType = null;
+    lastReading = null;
+
+    message.textContent =
+      "気になるテーマを選んでください。";
+
+    const questionField = document.getElementById("fortune-question");
+    if (questionField) {
+      questionField.value = "";
+    }
+    const countField = document.getElementById("question-count");
+    if (countField) {
+      countField.textContent = "0";
+    }
+
+    document.querySelectorAll(".personal-fortune .spread-option")
+      .forEach(option => {
+        option.classList.toggle("active", option.dataset.spread === "1");
+      });
+    selectedPersonalSpread = 1;
+
+    document.getElementById("fortune").scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
+  }
+
   // 占い方法を表示
   function showSpreadOptions(type) {
     selectedType = type;
@@ -337,6 +391,12 @@ async function requestAI(type, results, question = "") {
         };
       });
 
+      lastReading = {
+        category,
+        spreadName: spread.name,
+        results
+      };
+
       const resultHTML = results.map((result, index) => `
         <article class="reading-card">
           <p class="reading-position">
@@ -384,6 +444,28 @@ async function requestAI(type, results, question = "") {
           <button id="back-button" class="back-button" type="button">
             占い方法を選び直す
           </button>
+
+          <button id="reset-button" class="back-button" type="button">
+            最初から（リセット）
+          </button>
+
+          <div class="result-actions">
+            <button id="share-button" class="back-button" type="button">
+              結果を共有する
+            </button>
+
+            <button id="x-share-button" class="back-button" type="button">
+              Xで共有
+            </button>
+
+            <button id="line-share-button" class="back-button" type="button">
+              LINEで共有
+            </button>
+
+            <button id="copy-button" class="back-button" type="button">
+              結果をコピー
+            </button>
+          </div>
         </div>
       `;
 
@@ -403,6 +485,74 @@ async function requestAI(type, results, question = "") {
 } else {
   showSpreadOptions(type);
 }
+        });
+
+      document.getElementById("reset-button")
+        .addEventListener("click", () => {
+          resetReading();
+        });
+
+      document.getElementById("share-button")
+        .addEventListener("click", async () => {
+          const text = buildShareText();
+
+          if (navigator.share) {
+            try {
+              await navigator.share({
+                title: "ORACLE AI 鑑定結果",
+                text,
+                url: SITE_URL
+              });
+            } catch (error) {
+              // 共有をキャンセルした場合は何もしない
+            }
+          } else {
+            try {
+              await navigator.clipboard.writeText(text + "\n" + SITE_URL);
+              const button = document.getElementById("share-button");
+              button.textContent = "コピーしました";
+              setTimeout(() => {
+                button.textContent = "結果を共有する";
+              }, 2000);
+            } catch (error) {
+              console.error("共有エラー:", error);
+            }
+          }
+        });
+
+      document.getElementById("x-share-button")
+        .addEventListener("click", () => {
+          const url =
+            "https://twitter.com/intent/tweet?text=" +
+            encodeURIComponent(buildShareText()) +
+            "&url=" +
+            encodeURIComponent(SITE_URL);
+          window.open(url, "_blank", "noopener");
+        });
+
+      document.getElementById("line-share-button")
+        .addEventListener("click", () => {
+          const url =
+            "https://social-plugins.line.me/lineit/share?url=" +
+            encodeURIComponent(SITE_URL) +
+            "&text=" +
+            encodeURIComponent(buildShareText());
+          window.open(url, "_blank", "noopener");
+        });
+
+      document.getElementById("copy-button")
+        .addEventListener("click", async (event) => {
+          try {
+            await navigator.clipboard.writeText(
+              buildShareText() + "\n" + SITE_URL
+            );
+            event.currentTarget.textContent = "コピーしました";
+            setTimeout(() => {
+              event.currentTarget.textContent = "結果をコピー";
+            }, 2000);
+          } catch (error) {
+            console.error("コピーエラー:", error);
+          }
         });
 
       message.scrollIntoView({
