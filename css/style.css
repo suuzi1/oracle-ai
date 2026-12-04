@@ -388,6 +388,23 @@ footer {
   margin-top: 25px;
 }
 
+.personal-form textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 14px;
+  border: 1px solid rgba(190, 160, 255, 0.35);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #f5edf9;
+  font-size: 16px;
+  line-height: 1.7;
+  resize: vertical;
+}
+
+.personal-form textarea::placeholder {
+  color: #93889f;
+}
+
 @media (max-width: 650px) {
   .spread-options {
     grid-template-columns: 1fr;
