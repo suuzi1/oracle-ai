@@ -268,6 +268,71 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  // AI鑑定をストリーミングで受け取り、届いた分から表示する
+  async function streamAIReading(payload, textElement, onFirstText) {
+    const response = await fetch(AI_API_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(payload)
+    });
+
+    if (!response.ok || !response.body) {
+      const data = await response.json().catch(() => ({}));
+      throw new Error(data.error || "AI鑑定に失敗しました。");
+    }
+
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
+    let fullText = "";
+    let firstShown = false;
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+
+      buffer += decoder.decode(value, { stream: true });
+
+      const lines = buffer.split("\n");
+      buffer = lines.pop();
+
+      for (const line of lines) {
+        const trimmed = line.trim();
+        if (!trimmed.startsWith("data:")) continue;
+
+        const jsonText = trimmed.slice(5).trim();
+        if (!jsonText || jsonText === "[DONE]") continue;
+
+        try {
+          const chunk = JSON.parse(jsonText);
+          const parts = chunk?.candidates?.[0]?.content?.parts || [];
+
+          for (const part of parts) {
+            if (part.text) {
+              fullText += part.text;
+              textElement.textContent = fullText;
+
+              if (!firstShown) {
+                firstShown = true;
+                if (onFirstText) onFirstText();
+              }
+            }
+          }
+        } catch (parseError) {
+          // 途中の不完全な行は無視する
+        }
+      }
+    }
+
+    if (!fullText) {
+      throw new Error("鑑定結果を取得できませんでした。");
+    }
+
+    return fullText;
+  }
+
   // Gemini AIに鑑定を依頼
 
 async function requestAI(type, results, question = "") {
@@ -277,20 +342,16 @@ async function requestAI(type, results, question = "") {
 
   aiArea.innerHTML = `
     <div class="ai-reading-card">
-      <p class="eyebrow">ORACLE AI</p>
-      <h3>✨ あなたの運命を読み解いています</h3>
-      <p>相談内容とカードの意味を組み合わせて鑑定しています。</p>
-      <div class="ai-loading">✦　✧　✦</div>
+      <p class="eyebrow">ORACLE AI MESSAGE</p>
+      <h3>✨ AIからの鑑定メッセージ</h3>
+      <div class="ai-loading" id="ai-loading">✦　✧　✦</div>
+      <div id="ai-reading-text" class="ai-reading-text"></div>
     </div>
   `;
 
   try {
-    const response = await fetch(AI_API_URL, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
+    await streamAIReading(
+      {
         category: type,
         question: question,
         spread: results.length,
@@ -299,29 +360,13 @@ async function requestAI(type, results, question = "") {
           position: result.position,
           reversed: result.reversed
         }))
-      })
-    });
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.error || "AI鑑定に失敗しました。");
-    }
-
-    if (!data.reading) {
-      throw new Error("鑑定結果を取得できませんでした。");
-    }
-
-    aiArea.innerHTML = `
-      <div class="ai-reading-card">
-        <p class="eyebrow">ORACLE AI MESSAGE</p>
-        <h3>✨ AIからの鑑定メッセージ</h3>
-        <div id="ai-reading-text" class="ai-reading-text"></div>
-      </div>
-    `;
-
-    document.getElementById("ai-reading-text").textContent =
-      data.reading;
+      },
+      document.getElementById("ai-reading-text"),
+      () => {
+        const loading = document.getElementById("ai-loading");
+        if (loading) loading.remove();
+      }
+    );
 
   } catch (error) {
     console.error("AI鑑定エラー:", error);
@@ -661,7 +706,10 @@ async function requestAI(type, results, question = "") {
         </div>
 
         <div class="ai-reading-card">
-          <p>✨ AIが判定しています...</p>
+          <p class="eyebrow">ORACLE AI MESSAGE</p>
+          <h3>✨ AIからの鑑定メッセージ</h3>
+          <div class="ai-loading" id="yesno-loading">✦　✧　✦</div>
+          <div class="ai-reading-text"></div>
         </div>
       </div>
     `;
@@ -672,12 +720,11 @@ async function requestAI(type, results, question = "") {
     });
 
     try {
-      const response = await fetch(AI_API_URL, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
+      const aiCard = yesnoResult.querySelector(".ai-reading-card");
+      const textElement = aiCard.querySelector(".ai-reading-text");
+
+      await streamAIReading(
+        {
           category: "yesno",
           question: question,
           spread: 1,
@@ -686,31 +733,20 @@ async function requestAI(type, results, question = "") {
             position: "YES/NO",
             reversed: reversed
           }]
-        })
-      });
+        },
+        textElement,
+        () => {
+          const loading = document.getElementById("yesno-loading");
+          if (loading) loading.remove();
+        }
+      );
 
-      const data = await response.json();
-
-      if (!response.ok || !data.reading) {
-        throw new Error(data.error || "AI鑑定に失敗しました。");
-      }
-
-      const aiCard = yesnoResult.querySelector(".ai-reading-card");
-
-      aiCard.innerHTML = `
-        <p class="eyebrow">ORACLE AI MESSAGE</p>
-        <h3>✨ AIからの鑑定メッセージ</h3>
-        <div class="ai-reading-text"></div>
-        <button id="yesno-retry-button" class="back-button" type="button">
-          もう一度占う
-        </button>
-      `;
-
-      aiCard.querySelector(".ai-reading-text").textContent =
-        data.reading;
-
-      document.getElementById("yesno-retry-button")
-        .addEventListener("click", drawYesNo);
+      const retryButton = document.createElement("button");
+      retryButton.className = "back-button";
+      retryButton.type = "button";
+      retryButton.textContent = "もう一度占う";
+      retryButton.addEventListener("click", drawYesNo);
+      aiCard.appendChild(retryButton);
 
     } catch (error) {
       console.error("YES/NO占いエラー:", error);
